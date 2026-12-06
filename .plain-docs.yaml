@@ -1,0 +1,13 @@
+lang: en
+terms:
+  icon:
+    forms: [icon, icons]
+    means: An icon shows one game thing as a small square of art.
+  spec:
+    forms: [spec, specs]
+    means: A spec file sets the rules for a style.
+names:
+  GPU: "The GPU card draws the art."
+  MIT: "The MIT terms let all folks use the code for free."
+  GB: "A GB holds a lot of data."
+  RAM: "RAM holds the data that a chip needs now."
