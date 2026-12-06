@@ -22,11 +22,17 @@ jobs:
           python-version: "3.x"
           cache: pip
 
+      # Use a venv to isolate from any pre-installed packages (e.g. mcp 2.x on
+      # the runner image). This mirrors the local dev workflow and the release
+      # smoke test.
+      - name: Create venv
+        run: python -m venv venv
+
       # Pinned ruff, not `pip install ruff`. An unpinned install once put CI on
       # a newer ruff than the local one and failed a push that linted clean
       # locally; green-local must mean green-CI. Bump deliberately.
       - name: Install
-        run: pip install -e ".[dev]"
+        run: venv/bin/pip install -e ".[dev]"
 
       - name: Format
         run: ruff format --check .
@@ -42,7 +48,7 @@ jobs:
           key: mypy-${{ hashFiles('pyproject.toml', 'artgate_gen/**/*.py', 'tools/**/*.py', 'tests/**/*.py', 'generate.py', 'mcp_server.py') }}
 
       - name: Tests
-        run: pytest
+        run: venv/bin/pytest
 
   release:
     # Exempt from the 60 s budget by design: this builds and verifies an
