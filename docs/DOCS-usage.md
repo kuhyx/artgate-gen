@@ -75,17 +75,19 @@ interpreter instead:
 
 ## Model caching
 
-Generation needs about 7 GB of weights across three repositories. Two
-strategies ship, and they answer different questions:
+Generation needs about 18.4 GB of weights, all free-licensed:
 
 ```bash
-python -c "from artgate_gen.fetch import fetch_thrifty; fetch_thrifty()"
-python -c "from artgate_gen.fetch import fetch_complete; fetch_complete()"
+python -m artgate_gen.fetch_cli
 ```
 
-**Thrifty** (~7 GB) pulls only the files a render actually touches: the
-single-file SDXL checkpoint `sd_xl_base_1.0.safetensors`, its CLIP tokenizer,
-the fp16-fix VAE and the LoRA. **Complete** (~77 GB) mirrors whole snapshots.
+It pulls only the files a render touches, from
+`second-state/FLUX.1-schnell-GGUF` (Apache-2.0, ungated, quantised with
+stable-diffusion.cpp): `flux1-schnell-Q8_0.gguf`, `t5xxl-Q8_0.gguf`,
+`clip_l.safetensors` (OpenAI CLIP-L, MIT) and `ae.safetensors`, plus the CLIP
+tokenizer from `openai/clip-vit-large-patch14`. The upstream
+`black-forest-labs/FLUX.1-schnell` repo is click-through gated; the mirror's
+`ae.safetensors` has upstream's size and sha256 `afc8e282…`.
 
 The loader resolves each file local-first, so a thrifty cache renders with no
 Hub round trip. A file missing from the cache is downloaded on first use. If
@@ -95,25 +97,23 @@ notice is deliberately not silenced.
 ## The renderer
 
 Rendering runs in `sd-cli` from stable-diffusion.cpp (MIT) on its Vulkan
-backend, one process per render: SDXL base 1.0, the fp16-fix VAE, the
-`nerijs/pixel-art-xl` LoRA (as `<lora:pixel-art-xl:1>`), 25 Euler steps at
-CFG 7. The binary is found on `PATH` as `sd-cli`; set `ARTGATE_SD_CLI` to use
+backend, one process per render: FLUX.1-schnell q8_0 as
+`--diffusion-model`, T5-XXL q8_0, CLIP-L and the Flux autoencoder, 4 Euler
+steps at CFG 1. At CFG 1 there is no unconditional pass, so no negative prompt
+is sent. No LoRA: no free-licensed Flux pixel-art LoRA exists, so the pixel
+look comes from the prompt stem and the finisher. The binary is found on `PATH` as `sd-cli`; set `ARTGATE_SD_CLI` to use
 another one. A missing binary fails with a message naming
 `./run.sh --setup-only`, and a render that exits non-zero, writes no PNG or
 writes the wrong size raises with the tail of the sd-cli log.
 
-Prompt weighting keeps the A1111 syntax the old diffusers `lpw` pipeline
-used: `(word:1.3)` is parsed by sd.cpp the same way, and a prompt longer than
-77 CLIP tokens is split into windows, not truncated.
-
-Measured on an RTX 3090 for the same icon prompt: sd.cpp takes about 20 s per
-1024px image including its model load (the denoise alone is 15 to 16 s). The
-old diffusers/CUDA path took 9 s per image once warm, after a 27 s one-off
-load.
+Measured on an RTX 3090 (Vulkan, NVK) on 2026-12-06: about 30 to 40 s per
+1024px image including the model load with the weights in the page cache,
+about 55 s cold. sd-cli peaks at about 4.9 GiB of RAM, so its memory-capped
+scope allows 6 GiB.
 
 ## VRAM
 
-Nothing stays resident: each `sd-cli` process loads SDXL (about 6.6 GB of
-VRAM) and frees it on exit, so the GPU is free for other work between renders.
+Nothing stays resident: each `sd-cli` process loads FLUX.1-schnell (about
+18 GB of weights) and frees the VRAM on exit, so the GPU is free for other work between renders.
 `model_status` reports whether the server holds resolved render inputs, which
 cost no VRAM.

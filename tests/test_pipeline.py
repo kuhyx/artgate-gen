@@ -76,29 +76,35 @@ def test_a_missing_binary_fails_visibly_with_the_setup_command(
 
 
 def test_load_pipeline_resolves_every_weight_file() -> None:
-    """The checkpoint, VAE, LoRA and tokenizer all come from the HF cache."""
+    """The model, both text encoders, the VAE and the tokenizer are cached files."""
     pipe = pipeline.load_pipeline()
-    check_equal(
-        actual=pipe.model.name, expected=pipeline.CHECKPOINT, message="checkpoint"
-    )
-    check_equal(actual=pipe.vae.name, expected=pipeline.VAE_WEIGHTS, message="vae")
+    for actual, expected in (
+        (pipe.diffusion_model, pipeline.DIFFUSION),
+        (pipe.t5xxl, pipeline.T5XXL),
+        (pipe.clip_l, pipeline.CLIP_L),
+        (pipe.vae, pipeline.VAE_WEIGHTS),
+    ):
+        check_equal(actual=actual.name, expected=expected, message=expected)
+        check(condition=pipeline.MODEL in str(actual), message=f"{expected} repo")
     check(
-        condition=pipeline.LORA in str(pipe.lora_dir),
-        message="the LoRA directory is the LoRA repo's snapshot",
+        condition=str(pipe.tokenizer_dir).endswith(pipeline.TOKENIZER),
+        message="the tokenizer is the CLIP-L tokenizer repo's snapshot",
     )
-    check_equal(actual=pipe.tokenizer_dir.name, expected="tokenizer", message="tok")
 
 
 def test_resolution_falls_back_to_the_network_when_not_cached() -> None:
     """A cache miss retries online instead of failing the run."""
     hub = sys.modules["huggingface_hub"]
-    hub.missing.add(pipeline.LORA)
+    hub.missing.add(pipeline.TOKENIZER)
     pipe = pipeline.load_pipeline()
-    check(condition=pipeline.LORA in str(pipe.lora_dir), message="fetched online")
+    check(
+        condition=pipeline.TOKENIZER in str(pipe.tokenizer_dir),
+        message="fetched online",
+    )
     check_equal(
-        actual=hub.calls.count(pipeline.LORA),
-        expected=2,
-        message="one local probe, then one network fetch",
+        actual=hub.calls.count(pipeline.TOKENIZER),
+        expected=2 * len(pipeline.TOKENIZER_FILES),
+        message="one local probe, then one network fetch, per file",
     )
 
 
@@ -133,36 +139,35 @@ def test_generate_honours_a_non_square_target() -> None:
     check_equal(actual=image.size, expected=NON_SQUARE, message="non-square size")
 
 
-def test_generate_passes_the_benchmarked_settings(
+def test_generate_passes_the_schnell_settings(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
-    """Steps, guidance, sampler, seed, VAE and LoRA all reach the binary."""
+    """Steps, guidance, sampler, seed and every weight file reach the binary."""
     record = _argv_of(monkeypatch, tmp_path)
     pipe = pipeline.load_pipeline()
     _icon(pipe)
     argv = json.loads(record.read_text(encoding="utf-8"))
     for flag, value in {
-        "--steps": "25",
-        "--cfg-scale": "7.0",
+        "--steps": "4",
+        "--cfg-scale": "1.0",
         "--sampling-method": "euler",
         "-s": str(SEED),
-        "-m": str(pipe.model),
+        "--diffusion-model": str(pipe.diffusion_model),
         "--vae": str(pipe.vae),
-        "--lora-model-dir": str(pipe.lora_dir),
-        "-n": pipeline.NEGATIVE,
+        "--clip_l": str(pipe.clip_l),
+        "--t5xxl": str(pipe.t5xxl),
     }.items():
         check(condition=flag in argv, message=f"{flag} is passed")
         check_equal(actual=argv[argv.index(flag) + 1], expected=value, message=flag)
     prompt = argv[argv.index("-p") + 1]
-    check(
-        condition=prompt.startswith(f"{pipeline.STYLE}, a brass lantern"),
-        message="the style stem precedes the subject",
+    check_equal(
+        actual=prompt,
+        expected=f"{pipeline.STYLE}, a brass lantern",
+        message="the style stem precedes the subject, and no LoRA tag follows",
     )
-    check(
-        condition=prompt.endswith("<lora:pixel-art-xl:1>"),
-        message="the pixel-art LoRA is applied at full strength",
-    )
+    check(condition="-n" not in argv, message="CFG 1 ignores a negative prompt")
+    check(condition="-m" not in argv, message="Flux loads as a diffusion model")
 
 
 def test_the_render_runs_with_mangohud_disabled(
@@ -232,5 +237,5 @@ def test_token_count_grows_with_the_prompt() -> None:
     check_equal(
         actual=transformers.loads[-1],
         expected=str(pipe.tokenizer_dir),
-        message="the tokenizer comes from the SDXL snapshot",
+        message="the tokenizer comes from the CLIP-L snapshot",
     )

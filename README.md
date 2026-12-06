@@ -2,7 +2,7 @@
 
 [![ci](https://github.com/kuhyx/artgate-gen/actions/workflows/ci.yml/badge.svg)](https://github.com/kuhyx/artgate-gen/actions/workflows/ci.yml)
 
-Generate game item icons with SDXL and a pixel-art LoRA, then check them
+Generate game item icons with FLUX.1-schnell, then check them
 against a written style spec — as a CLI and as an MCP server.
 
 The generator is the winning route from a bake-off against procedural pixel
@@ -15,7 +15,7 @@ judges whether the art looks good. That judgement stays with you.
 
 ```bash
 pip install artgate-gen              # gate + describe tools, no GPU needed
-pip install "artgate-gen[generate]"  # adds SDXL generation
+pip install "artgate-gen[generate]"  # adds FLUX.1-schnell generation
 ```
 
 The base install is small on purpose, so the gate tools work anywhere. Only
@@ -23,11 +23,9 @@ The base install is small on purpose, so the gate tools work anywhere. Only
 
 Rendering runs in `sd-cli` from [stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp)
 (MIT) on its Vulkan backend. There is no torch and no CUDA wheel anywhere in
-the dependency tree. The experimental `--backend sd35` (SD3.5-Large) renders
-through the same binary; its gated weights download only through
-`python -m artgate_gen.sd35_fetch --download`, which also writes q8_0 copies
-of the model and T5 (14 GB, about 20 s) to `~/.cache/artgate-gen/sd35`. Until
-then that backend exits naming the missing files.
+the dependency tree. The weights (FLUX.1-schnell and T5-XXL as q8_0 GGUF,
+CLIP-L and the autoencoder, about 18.4 GB) come from
+`second-state/FLUX.1-schnell-GGUF` and are fetched on first setup.
 `./run.sh --setup-only` installs `sd-cli` from the AUR
 (`stable-diffusion.cpp-vulkan-bin`); elsewhere, install stable-diffusion.cpp
 with Vulkan and put `sd-cli` on `PATH`, or point `ARTGATE_SD_CLI` at it.
@@ -57,14 +55,15 @@ See [docs/DOCS-tools.md](docs/DOCS-tools.md).
 
 ## Two things worth knowing before you start
 
-**Generate at 64px, not 32.** SDXL renders at 1024, so a 32px icon is a 32×
+**Generate at 64px, not 32.** The model renders at 1024, so a 32px icon is a 32×
 downscale and fine detail — a coin's struck emblem, a shield's radial pattern —
 turns to mush. The same source survives at 64.
 
-**Each render is its own `sd-cli` process.** It loads SDXL (about 7 GB of
-VRAM), renders, and frees the GPU on exit, so nothing stays resident between
-renders. On an RTX 3090 one 1024px render takes about 20 s including that
-load, which costs about 2 s when the weights are in the page cache.
+**Each render is its own `sd-cli` process.** It loads FLUX.1-schnell (about
+18 GB of weights into VRAM), renders in 4 steps, and frees the GPU on exit, so
+nothing stays resident between renders. On an RTX 3090 one 1024px render takes
+about 30 to 40 s including that load with the weights in the page cache, and
+about 55 s from a cold cache.
 
 **For a set of one character — expressions, poses, variants — render one base
 image and inpaint the region that changes.** Do not re-run the whole prompt
@@ -91,4 +90,8 @@ protected by the mask, not by a timid strength. See
 ## Licence
 
 MIT. See [LICENSE](LICENSE). Model weights are downloaded from Hugging Face
-and carry their own terms — SDXL is under CreativeML Open RAIL++-M.
+and carry their own terms, all free: FLUX.1-schnell, its autoencoder and
+T5-XXL are Apache-2.0, and CLIP-L (and the CLIP tokenizer) is OpenAI's MIT
+release. No use-restricted weights (OpenRAIL, Stability Community) and no
+LoRA are used; the pixel-art look comes from the prompt and the deterministic
+finisher.

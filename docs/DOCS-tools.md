@@ -5,7 +5,7 @@ install.
 
 ## `generate_icons`
 
-Generate icons with SDXL plus the pixel-art LoRA, then gate them.
+Generate icons with FLUX.1-schnell, then gate them.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
@@ -20,7 +20,7 @@ Returns each icon's path, seed and gate verdict, plus a summary.
 
 **This is the only tool that renders.** Each render runs one `sd-cli`
 process (stable-diffusion.cpp, Vulkan) that loads the model, renders and
-exits: about 20 s per 1024px image on an RTX 3090.
+exits: about 30 to 40 s per 1024px image on an RTX 3090.
 
 ## `gate_icon`
 

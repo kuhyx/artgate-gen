@@ -78,9 +78,7 @@ def _reset_stub_state(
     """Point the pipeline at the fake binary and clear stub state.
 
     The stubs record calls and carry flags that steer their branches; leaking
-    that between tests would make results depend on execution order. The
-    SD3.5 q8_0 copies live in a per-test cache dir, made up front as
-    ``sd35_fetch --download`` would, so ``sd35.load_pipeline`` resolves.
+    that between tests would make results depend on execution order.
 
     Yields:
         Control to the test.
@@ -96,11 +94,6 @@ def _reset_stub_state(
     # No real systemd scopes from the suite; the scope tests opt back in.
     monkeypatch.setenv(sd_cli.SCOPE_ENV, "0")
     monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "xdg-cache"))
-    sd35 = importlib.import_module("artgate_gen.sd35")
-    for filename in sd35.QUANTISED:
-        path = sd35.quant_path(filename)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(b"GGUF")
     hub = sys.modules["huggingface_hub"]
     hub.reset()
     yield

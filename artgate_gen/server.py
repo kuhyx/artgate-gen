@@ -4,7 +4,7 @@ Icon generation becomes a tool call rather than a shell command, and the gate
 verdict comes back with the art in one round trip.
 
 **VRAM policy.** Nothing stays on the GPU. Each render is one stable-diffusion.cpp
-``sd-cli`` process that loads SDXL (about 7 GB), renders and exits, because the
+``sd-cli`` process that loads FLUX.1-schnell (~18 GB), renders and exits, as the
 same GPU runs local LLM work. What the server caches is only the resolved
 binary and weight paths, dropped after an idle window like before.
 
@@ -110,7 +110,7 @@ def describe_icon(
 
 @mcp.tool()
 def model_status() -> dict[str, Any]:
-    """Report whether the SDXL pipeline is currently resident in VRAM.
+    """Report whether the render inputs are currently resolved.
 
     Returns:
         Residency, idle time, and the configured unload window.
@@ -124,7 +124,8 @@ def model_status() -> dict[str, Any]:
         "idle_seconds": idle,
         "unloads_after_seconds": IDLE_UNLOAD_SECONDS,
         "note": "Holds no VRAM: each render is its own sd-cli process that "
-        "loads SDXL (~7GB), renders in about 20s on an RTX 3090, and exits.",
+        "loads FLUX.1-schnell (~18GB), renders in about 30-40s on an RTX 3090, "
+        "and exits.",
     }
 
 

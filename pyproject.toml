@@ -5,12 +5,12 @@ build-backend = "hatchling.build"
 [project]
 name = "artgate-gen"
 version = "0.2.0"
-description = "SDXL + pixel-art LoRA icon generation with deterministic art gates, as an MCP server"
+description = "FLUX.1-schnell pixel-art icon generation with deterministic art gates, as an MCP server"
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.14"
 authors = [{ name = "kuhyx" }]
-keywords = ["mcp", "pixel-art", "sdxl", "game-art", "icons"]
+keywords = ["mcp", "pixel-art", "flux", "game-art", "icons"]
 classifiers = [
   "License :: OSI Approved :: MIT License",
   "Programming Language :: Python :: 3.12",
@@ -20,8 +20,8 @@ classifiers = [
 # model, so a reviewer (or Glama's build sandbox) can install and introspect the
 # server without the model tooling. Generation lives in the `generate` extra.
 # Rendering itself runs in stable-diffusion.cpp's `sd-cli` binary (MIT, Vulkan),
-# which `run.sh --setup-only` installs; no torch, no CUDA wheels. Both
-# backends (`--backend sdxl` and `sd35`) render through it.
+# which `run.sh --setup-only` installs; no torch, no CUDA wheels. The one
+# backend, FLUX.1-schnell (Apache-2.0), renders through it.
 dependencies = [
   "pillow>=11",
   "numpy>=2",
@@ -31,7 +31,7 @@ dependencies = [
 
 [project.optional-dependencies]
 generate = [
-  # Resolves the checkpoint, VAE and LoRA in the HF cache for sd-cli.
+  # Resolves the Flux weight files in the HF cache for sd-cli.
   "huggingface_hub>=1.27",
   # CLIP tokenizer only, for prompt_budget.token_count. Needs no torch.
   "transformers>=5.15",

@@ -43,17 +43,17 @@ def _parse_size(raw: str) -> tuple[int, int]:
 # Shown by `--help`. Kept as its own constant rather than reusing the module
 # docstring: the docstring explains the module to a reader of the source, while
 # this explains the tool to someone running it.
-DESCRIPTION = """Generate game art with SDXL + the pixel-art LoRA, then finish
-it to icons.
+DESCRIPTION = """Generate game art with FLUX.1-schnell, then finish it to icons.
 
-This is the winning route from the art bake-off (row B / "b_pixel"): SDXL base
-1.0 with `nerijs/pixel-art-xl` at 1024px, background-stripped, then downscaled
-and quantised by the artgate finisher. It beat procedural pixel drawing, SVG
-vector, and Blender 3D on the same twelve subjects.
+The diffusion route from the art bake-off (row B / "b_pixel"): a 1024px render,
+background-stripped, then downscaled and quantised by the artgate finisher. It
+beat procedural pixel drawing, SVG vector, and Blender 3D on the same twelve
+subjects. The backbone is FLUX.1-schnell (Apache-2.0, 4 steps); every weight
+file it reads is free-licensed.
 
 Two findings from the bake-off are baked into the defaults:
 
-* **64px, not 32px.** SDXL renders at 1024, so a 32px icon is a 32x downscale
+* **64px, not 32px.** The model renders at 1024, so a 32px icon is a 32x downscale
   and fine detail (a coin's emblem, a shield's radial pattern) mushes. The same
   source survives at 64px.
 * **Border-ring background removal.** Flooding from the four corners with a

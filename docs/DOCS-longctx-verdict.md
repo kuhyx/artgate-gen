@@ -1,5 +1,11 @@
 # Long-context backbone verdict: PENDING
 
+> **Superseded 2026-12-06.** Both backbones compared below were removed for
+> licence reasons (SDXL: OpenRAIL++-M; SD3.5: Stability Community), with
+> their LoRAs and `tools/longctx_trial.py`. artgate-gen now renders with
+> FLUX.1-schnell (Apache-2.0), which has the T5 encoder this trial was after.
+> Kept as the record of what was measured.
+
 The first SD3.5 potion rendered on 2026-11-23 and passed the 64 px gate. The
 status stays on SDXL until kuhy makes the visual call.
 

@@ -56,7 +56,10 @@ def test_a_render_runs_in_a_memory_capped_scope(
     argv = record.read_text(encoding="utf-8").splitlines()
     for flag in ("--user", "--scope", "--quiet", "--collect"):
         check(condition=flag in argv, message=f"{flag} is passed")
-    check(condition="MemoryHigh=2560M" in argv, message="page cache is capped")
+    check(
+        condition=f"MemoryHigh={sd_cli.MEMORY_HIGH}" in argv,
+        message="page cache is capped",
+    )
     check(condition="MemorySwapMax=0" in argv, message="sd-cli never swaps")
     command = argv[argv.index("--") + 1]
     check(condition=command.endswith("sd-cli"), message="sd-cli follows --")

@@ -48,7 +48,7 @@ def generate_icons(
             description=(
                 "Map of icon name to a description of the object, e.g. "
                 '{"lantern": "a brass lantern with a lit wick"}. Each render '
-                "takes about 20s on an RTX 3090."
+                "takes about 30-40s on an RTX 3090."
             ),
         ),
     ],
@@ -86,7 +86,7 @@ def generate_icons(
         ),
     ] = False,
 ) -> dict[str, Any]:
-    """Generate item icons with SDXL plus the pixel-art LoRA, then gate them.
+    """Generate item icons with FLUX.1-schnell, then gate them.
 
     Args:
         out_dir: Directory to write icons into; created if absent.

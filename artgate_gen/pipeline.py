@@ -1,16 +1,31 @@
-"""Model resolution and rendering through stable-diffusion.cpp.
+"""Model resolution and rendering through stable-diffusion.cpp: FLUX.1-schnell.
 
 Rendering runs in the ``sd-cli`` binary from stable-diffusion.cpp (MIT) on its
 Vulkan backend, as a subprocess. That replaced diffusers on CUDA: torch pulled
 in NVIDIA's proprietary CUDA wheels, and torch on CPU took about 11 minutes per
-image. Measured on the RTX 3090 for the same icon prompt and settings, sd.cpp
-takes about 20 s per image including its model load, against 9 s warm for
-diffusers plus a 27 s one-off load. The pixel-art LoRA applies to all 2166 UNet
-tensors, and the output passes the same gates.
+image.
 
-Nothing in this package imports an ML library. The rest of the package --
-finishing, the gate, repair, the CLI -- never depended on one, and now this
-module does not either.
+**Every weight file is free-licensed.** The backbone is FLUX.1-schnell
+(Apache-2.0). SDXL (CreativeML OpenRAIL++-M) and SD3.5-Large (Stability AI
+Community License) were removed on 2026-12-06 because their licences restrict
+use, and so were the pixel-art LoRAs built on them. No Flux pixel-art LoRA
+under a free licence exists, so the pixel look comes from the prompt stem and
+the deterministic finisher (downscale, palette quantisation) alone.
+
+The files come from ``second-state/FLUX.1-schnell-GGUF`` (Apache-2.0, ungated,
+quantised with stable-diffusion.cpp itself), because the upstream
+``black-forest-labs`` repo is click-through gated. Its ``ae.safetensors``
+matches upstream's byte count, and its ``clip_l.safetensors`` is the OpenAI
+CLIP-L text encoder (MIT), byte-identical to ``comfyanonymous/flux_text_encoders``.
+
+Why q8_0 for both the diffusion model and T5-XXL: it is the quant closest to
+fp16, and together they take about 18 GB, which fits the 24 GB RTX 3090 with
+the CLIP-L, the VAE and the 1024px compute buffers. fp16 (33 GB) does not.
+
+schnell is timestep-distilled: 4 steps at CFG 1. At CFG 1 there is no
+unconditional pass, so a negative prompt would be ignored and none is sent.
+
+Nothing in this package imports an ML library.
 """
 
 from __future__ import annotations
@@ -35,29 +50,32 @@ if TYPE_CHECKING:
     from artgate_gen.profiling import RunProfile
     from artgate_gen.targets import Target
 
-MODEL = "stabilityai/stable-diffusion-xl-base-1.0"
-# The single-file checkpoint, not the diffusers folders: sd.cpp loads UNet and
-# both text encoders from this one file.
-CHECKPOINT = "sd_xl_base_1.0.safetensors"
-LORA = "nerijs/pixel-art-xl"
-LORA_WEIGHTS = "pixel-art-xl.safetensors"
-# sd.cpp applies a LoRA named in the prompt as `<lora:NAME:WEIGHT>`, looking
-# NAME up in --lora-model-dir. Weight 1 matches diffusers' default scale. This
-# LoRA has only `lora_unet_*` keys, so it touches the UNet alone, as before.
-LORA_TAG = f"<lora:{Path(LORA_WEIGHTS).stem}:1>"
-# SDXL's stock VAE overflows in fp16; this drop-in decoder does not. sd.cpp
-# reads its diffusers-format weights directly.
-VAE = "madebyollin/sdxl-vae-fp16-fix"
-VAE_WEIGHTS = "diffusion_pytorch_model.safetensors"
+MODEL = "second-state/FLUX.1-schnell-GGUF"
+DIFFUSION = "flux1-schnell-Q8_0.gguf"
+T5XXL = "t5xxl-Q8_0.gguf"
+CLIP_L = "clip_l.safetensors"
+VAE_WEIGHTS = "ae.safetensors"
+# What a render reads from MODEL, and all the fetch downloads from it: the
+# repo also carries every other quant and the fp16 originals (~70 GB).
+MODEL_FILES = (DIFFUSION, T5XXL, CLIP_L, VAE_WEIGHTS)
+# For prompt_budget.token_count only: the CLIP-L tokenizer (OpenAI CLIP, MIT).
+# CLIPTokenizer reads the whole folder, so the fetch takes all four files.
+TOKENIZER = "openai/clip-vit-large-patch14"
+TOKENIZER_FILES = (
+    "vocab.json",
+    "merges.txt",
+    "tokenizer_config.json",
+    "special_tokens_map.json",
+)
 
 # Re-exported from `targets`, which owns them alongside the backdrop variants.
 # Kept as module-level names here because callers already import them.
 STYLE = ICON_STYLE
 NEGATIVE = ICON_NEGATIVE
 
-STEPS = 25
-GUIDANCE = 7.0
-# diffusers' EulerDiscreteScheduler, which the accepted art was rendered with.
+# FLUX.1-schnell's published settings: 4 steps, no classifier-free guidance.
+STEPS = 4
+GUIDANCE = 1.0
 SAMPLER = "euler"
 
 # Both artgate icon specs cap the palette at 32, and that number is calibrated
@@ -90,7 +108,7 @@ def load_pipeline(profile: RunProfile | None = None) -> Pipeline:
     """Find the binary and the weight files it renders with.
 
     Nothing is loaded into memory here: ``sd-cli`` loads the weights per render
-    (about 1.5 s from a warm page cache) and frees the GPU when it exits.
+    and frees the GPU when it exits.
 
     Args:
         profile: When given, the resolution step is timed.
@@ -101,12 +119,15 @@ def load_pipeline(profile: RunProfile | None = None) -> Pipeline:
     span = profile.phase if profile is not None else _null_span
     with span("load:resolve"):
         binary = find_sd_cli()
+        diffusion, t5xxl, clip_l, vae = (resolve(MODEL, f) for f in MODEL_FILES)
+        tokenizer = [resolve(TOKENIZER, f) for f in TOKENIZER_FILES]
         return Pipeline(
             binary=binary,
-            model=resolve(MODEL, CHECKPOINT),
-            vae=resolve(VAE, VAE_WEIGHTS),
-            lora_dir=resolve(LORA, LORA_WEIGHTS).parent,
-            tokenizer_dir=resolve(MODEL, "tokenizer/vocab.json").parent,
+            diffusion_model=diffusion,
+            t5xxl=t5xxl,
+            clip_l=clip_l,
+            vae=vae,
+            tokenizer_dir=tokenizer[0].parent,
         )
 
 
@@ -121,10 +142,10 @@ def build_argv(
 ) -> list[str]:
     """Return the ``sd-cli`` command line for one render.
 
-    The prompt goes through untouched, so A1111 weighting such as
-    ``(word:1.2)`` -- the syntax the old lpw pipeline parsed -- is parsed by
-    sd.cpp the same way. Prompts past CLIP's 77 tokens are split into windows,
-    not truncated.
+    The prompt goes through untouched. Flux's T5 reads plain language; A1111
+    weighting such as ``(word:1.2)`` is still parsed by sd.cpp, but schnell
+    was not trained with it. No ``-n``: at CFG 1 sd.cpp runs no unconditional
+    pass, so a negative prompt would be silently ignored.
 
     Args:
         pipe: The resolved render inputs.
@@ -139,9 +160,9 @@ def build_argv(
     width, height = target.render
     return [
         pipe.binary,
-        *("-m", str(pipe.model), "--vae", str(pipe.vae)),
-        *("--lora-model-dir", str(pipe.lora_dir)),
-        *("-p", full_prompt(prompt, target) + LORA_TAG, "-n", target.negative),
+        *("--diffusion-model", str(pipe.diffusion_model), "--vae", str(pipe.vae)),
+        *("--clip_l", str(pipe.clip_l), "--t5xxl", str(pipe.t5xxl)),
+        *("-p", full_prompt(prompt, target)),
         *("--steps", str(STEPS), "--cfg-scale", str(GUIDANCE)),
         *("--sampling-method", SAMPLER, "-s", str(seed)),
         *("-W", str(width), "-H", str(height), "-o", str(out)),

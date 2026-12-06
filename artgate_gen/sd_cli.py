@@ -40,9 +40,11 @@ EXIT_ABORT_CODES = frozenset({-signal.SIGABRT, 128 + signal.SIGABRT})
 # Each render reads gigabytes of weights through the page cache. Uncapped, that
 # growth made the kernel swap other processes' idle pages out (and back in,
 # minutes later) on a box with swappiness 100. In its own cgroup the read is
-# reclaimed from sd-cli's own cache instead. 2560M sits above sd-cli's ~1.8 GiB
-# peak RSS (SD3.5); MemorySwapMax=0 keeps its own pages out of swap.
-MEMORY_HIGH = "2560M"
+# reclaimed from sd-cli's own cache instead. 6144M sits above sd-cli's 4.9 GiB
+# peak RSS with the FLUX.1-schnell q8_0 weights (measured 2026-12-06; the old
+# 2560M cap throttled that load to a crawl); MemorySwapMax=0 keeps its own
+# pages out of swap.
+MEMORY_HIGH = "6144M"
 # "0" runs sd-cli bare even where a user session exists (the test suite does).
 SCOPE_ENV = "ARTGATE_SD_SCOPE"
 

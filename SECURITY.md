@@ -22,7 +22,9 @@ Worth stating plainly, because this is a tool that writes files and shells out:
   reach you are comfortable with, particularly when the caller is an
   autonomous agent.
 - **Model weights are downloaded from Hugging Face** on first use, from the
-  three repositories named in `artgate_gen/pipeline.py`. They are executed as
+  two repositories named in `artgate_gen/pipeline.py`
+  (`second-state/FLUX.1-schnell-GGUF`, Apache-2.0, and the CLIP tokenizer
+  from `openai/clip-vit-large-patch14`, MIT). They are executed as
   model weights, not as code, but they are third-party artifacts. They are
   read by the stable-diffusion.cpp `sd-cli` binary found on `PATH` (or named
   by `ARTGATE_SD_CLI`), which runs with the server's own permissions.

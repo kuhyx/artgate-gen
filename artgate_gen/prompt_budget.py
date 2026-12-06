@@ -4,6 +4,14 @@ Split from ``pipeline`` along a real seam: this asks a question about *text*,
 not about rendering. It is also the one place that still uses transformers --
 for its CLIP tokenizer only, which needs no torch.
 
+**History, kept because the measurements still hold.** Everything below
+through "What a real fix needs" was written for SDXL, which conditioned only
+on CLIP. The backbone is now FLUX.1-schnell, which carries the long-context T5
+encoder that paragraph asks for; CLIP-L still contributes Flux's pooled
+vector, and that vector sees only the first 77 tokens. So the count below is
+still the point past which part of the conditioning no longer reads the
+prompt.
+
 **The 77-token limit is not lifted, and on SDXL it cannot be.** 77 is CLIP's
 own context length, and SDXL conditions only on CLIP (ViT-L + OpenCLIP bigG).
 stable-diffusion.cpp splits a long prompt into 77-token windows (as the old

@@ -22,7 +22,6 @@ from artgate_gen import (
     cli,
     fetch_cli,
     repair_cli,
-    sd35_fetch,
     server,
     set_consistency_cli,
 )
@@ -44,7 +43,6 @@ PIN = r"kuhy-credit @ git\+https://github\.com/kuhyx/utils@(kuhy-credit-v[\d.]+)
         lambda: fetch_cli.main(["--help"]),
         lambda: gate_cli.main(["--help"]),
         lambda: repair_cli.main(["--help"]),
-        lambda: sd35_fetch.main(["--help"]),
         lambda: set_consistency_cli.main(["--help"]),
     ],
     ids=[
@@ -52,7 +50,6 @@ PIN = r"kuhy-credit @ git\+https://github\.com/kuhyx/utils@(kuhy-credit-v[\d.]+)
         "fetch",
         "artgate-gate",
         "repair",
-        "sd35_fetch",
         "set_consistency",
     ],
 )

@@ -1,4 +1,4 @@
-"""Generate game art with SDXL plus a pixel-art LoRA, then gate it.
+"""Generate game art with FLUX.1-schnell, then gate it.
 
 The package is split by dependency weight rather than by feature: everything
 that renders lives behind :mod:`artgate_gen.pipeline` (which drives the

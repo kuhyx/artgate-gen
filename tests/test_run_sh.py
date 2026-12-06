@@ -50,17 +50,22 @@ def _setup(run_sh: Path, *args: str) -> None:
     )
 
 
-def test_sdxl_setup_fetches_the_sdxl_models(stub_repo: tuple[Path, Path]) -> None:
-    """The default backend still pre-fetches its checkpoint and LoRA."""
+def test_setup_fetches_the_flux_weights(stub_repo: tuple[Path, Path]) -> None:
+    """Setup pre-fetches the FLUX.1-schnell weights."""
     run_sh, log = stub_repo
     _setup(run_sh)
     calls = log.read_text(encoding="utf-8")
     check(condition="artgate_gen.fetch_cli" in calls, message=calls)
 
 
-def test_sd35_setup_downloads_no_sdxl_models(stub_repo: tuple[Path, Path]) -> None:
-    """``--backend sd35`` never pulls SDXL: an empty cache must stay empty."""
-    run_sh, log = stub_repo
-    _setup(run_sh, "--backend", "sd35")
-    calls = log.read_text(encoding="utf-8")
-    check(condition="artgate_gen.fetch_cli" not in calls, message=calls)
+def test_help_names_only_the_free_backend() -> None:
+    """``--help`` offers flux and none of the removed non-free backbones."""
+    out = subprocess.run(
+        [str(REPO / "run.sh"), "--help"],
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout
+    check(condition="flux" in out, message=out)
+    for removed in ("sdxl", "sd35"):
+        check(condition=removed not in out.lower(), message=f"{removed} in {out}")

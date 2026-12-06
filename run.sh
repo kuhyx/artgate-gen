@@ -3,8 +3,8 @@
 # ============================================================================
 # artgate-gen: set up the environment and generate item icons.
 #
-# Installs everything it needs (uv, the venv, the Python deps, and the SDXL
-# checkpoint + LoRA) and then generates. Safe to re-run: each step is skipped
+# Installs everything it needs (uv, the venv, the Python deps, and the
+# FLUX.1-schnell weights) and then generates. Safe to re-run: each step is skipped
 # when already satisfied, so the common case is a fast no-op plus generation.
 # ============================================================================
 
@@ -20,7 +20,7 @@ readonly PY="$VENV/bin/python"
 OUT_DIR=""
 SIZE="64"
 CANDIDATES=1
-BACKEND="sdxl"
+BACKEND="flux"
 SETUP_ONLY=0
 PROFILE=0
 SUBJECTS=()
@@ -34,7 +34,7 @@ Sets up the environment if needed, then generates gate-passing item icons.
 Options:
   -s, --size N          Icon edge in pixels (64, default, or 32), or WxH e.g. 256x64
   -c, --candidates N    Renders per subject, each with its own seed (default 1)
-  -b, --backend NAME    Diffusion backbone: sdxl (default) or sd35
+  -b, --backend NAME    Diffusion backbone: flux (default: FLUX.1-schnell, Apache-2.0)
       --setup-only      Install dependencies and the model, then exit
       --profile         Report where the time went, plus peak GPU/RAM/load
   -h, --help            Show this help
@@ -109,8 +109,6 @@ install_deps() {
 }
 
 fetch_model() {
-    # SDXL only: sd35 never reads it; its loader names missing SD3.5 files.
-    [[ "$BACKEND" == "sd35" ]] && return
     # fetch_cli prints its own one-line cache status, so no log line here.
     "$PY" -m artgate_gen.fetch_cli
 }

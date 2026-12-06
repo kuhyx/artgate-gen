@@ -22,16 +22,17 @@ class Pipeline:
 
     Attributes:
         binary: Path to the ``sd-cli`` executable.
-        model: The single-file SDXL base checkpoint.
-        vae: The fp16-fix VAE weights.
-        lora_dir: Directory holding the pixel-art LoRA, for
-            ``--lora-model-dir``.
-        tokenizer_dir: The SDXL snapshot's CLIP tokenizer, for
+        diffusion_model: The FLUX.1-schnell GGUF, for ``--diffusion-model``.
+        t5xxl: The T5-XXL text encoder GGUF.
+        clip_l: The CLIP-L text encoder.
+        vae: The Flux autoencoder (``ae.safetensors``).
+        tokenizer_dir: The CLIP-L tokenizer folder, for
             ``prompt_budget.token_count``.
     """
 
     binary: str
-    model: Path
+    diffusion_model: Path
+    t5xxl: Path
+    clip_l: Path
     vae: Path
-    lora_dir: Path
     tokenizer_dir: Path

@@ -6,4 +6,4 @@
 - lint: n/a: dropped (kuhy, 2026-11-27)
 - coverage: n/a: dropped (kuhy, 2026-11-27)
 - coverage-gaps: n/a: dropped (kuhy, 2026-11-27)
-- deploy: `git -C ~/src/artgate-gen pull --ff-only && test "$(git -C ~/src/artgate-gen rev-parse HEAD)" = "$(git -C ~/src/artgate-gen rev-parse origin/main)" && cd ~/src/artgate-gen && venv/bin/python -c 'import artgate_gen.server, artgate_gen.sd35, artgate_gen.sd_cli' && ./run.sh --help | grep -q sd35`
+- deploy: `git -C ~/src/artgate-gen pull --ff-only && test "$(git -C ~/src/artgate-gen rev-parse HEAD)" = "$(git -C ~/src/artgate-gen rev-parse origin/main)" && cd ~/src/artgate-gen && venv/bin/python -c 'import artgate_gen.server, artgate_gen.pipeline, artgate_gen.sd_cli' && ./run.sh --help | grep -q flux`
