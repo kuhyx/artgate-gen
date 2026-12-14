@@ -1,7 +1,7 @@
 ## Commands
 
 - run: `./run.sh out "potion=red potion flask"` (GPU; `./run.sh --help` for options)
-- test: `venv/bin/python -m pytest -q`
+- test: `scripts/test.sh` (makes venv/ from requirements.txt when a fresh clone or worktree has none, then runs pytest)
 - test-changed: `scripts/test_changed.sh`
 - lint: n/a: dropped (kuhy, 2026-11-27)
 - coverage: n/a: dropped (kuhy, 2026-11-27)
