@@ -1,8 +1,10 @@
-import { addImage, allImages, clearImages, removeImage } from "./store.js";
+import {
+  addImage, allImages, clearImages, loadSettings, removeImage, saveSettings,
+} from "./store.js";
 import { $, drawDetail, drawList } from "./view.js";
 
 const PRESETS = ["pixel_icon_64", "pixel_icon", "backdrop_strip", "portrait"];
-const saved = JSON.parse(localStorage.getItem("settings") ?? "{}");
+const saved = (await loadSettings()) ?? {};
 saved.specs ??= {};
 saved.preset ??= PRESETS[0];
 const defaults = {};
@@ -12,7 +14,7 @@ let bridge = null;
 let targets = [];
 let turn = 0;
 
-const save = () => localStorage.setItem("settings", JSON.stringify(saved));
+const save = () => saveSettings(saved);
 const current = () => images.find((i) => i.id === selected);
 const status = (text) => ($("status").textContent = text);
 const pause = () => new Promise((resolve) => setTimeout(resolve, 20));
