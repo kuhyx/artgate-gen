@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>artgate - check game icons against a style spec</title>
+<meta name="description" content="Drop your game icons, edit the style spec, see each check pass or fail. Runs in your browser.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'><rect width='8' height='8' fill='%231d1f27'/><path d='M1 4h2v1h1v1h1V4h1V2h1v3H6v1H5v1H3V6H2V5H1z' fill='%237ee08a'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>artgate</h1>
+  <p>Check game icons against a style spec. Your images stay in this browser.</p>
+  <p id="status" role="status">Loading Python…</p>
+</header>
+<main>
+  <section id="images">
+    <h2>Images</h2>
+    <div class="row">
+      <label class="button">Add images<input id="add" type="file" accept="image/*" multiple hidden></label>
+      <button id="export" disabled>Export report</button>
+      <button id="samples" disabled>Restore samples</button>
+      <button id="clear">Remove all</button>
+    </div>
+    <p id="summary"></p>
+    <ul id="list"></ul>
+    <p class="hint">Drop files anywhere on the page.</p>
+  </section>
+  <section id="detail" hidden>
+    <h2 id="name"></h2>
+    <p id="verdict"></p>
+    <div id="previews">
+      <figure class="checker"><canvas></canvas><figcaption>clear</figcaption></figure>
+      <figure class="dark"><canvas></canvas><figcaption>on black</figcaption></figure>
+      <figure class="light"><canvas></canvas><figcaption>on white</figcaption></figure>
+    </div>
+    <label class="tick"><input id="overlay" type="checkbox" checked> Mark failing pixels</label>
+    <div id="checks"></div>
+    <div id="swatches"></div>
+    <div class="row">
+      <button id="download">Download PNG</button>
+      <button id="remove">Remove</button>
+    </div>
+  </section>
+  <section>
+    <h2>Style spec</h2>
+    <div class="row">
+      <select id="preset" aria-label="Preset"></select>
+      <button id="reset" disabled>Reset preset</button>
+    </div>
+    <textarea id="spec" rows="12" spellcheck="false" aria-label="Style spec (TOML)"></textarea>
+    <p id="specerror" class="bad"></p>
+  </section>
+  <section>
+    <h2>Finish a render</h2>
+    <p>Give a large render from your own image generator. The real finisher strips the background (icons), downscales and limits the palette.</p>
+    <div class="row">
+      <select id="finishkind" aria-label="Output size"></select>
+      <label class="button">Choose render<input id="render" type="file" accept="image/*" hidden disabled></label>
+    </div>
+  </section>
+  <section>
+    <h2>Prompt builder</h2>
+    <p>Copy the prompt into an image generator, then finish the result above.</p>
+    <div class="row">
+      <select id="promptkind" aria-label="Output size"></select>
+      <input id="subject" type="text" placeholder="a brass lantern with a lit wick" aria-label="Subject">
+    </div>
+    <pre id="prompt"></pre>
+    <div class="row">
+      <button id="copy" disabled>Copy prompt</button>
+      <button id="copyneg" disabled>Copy negative prompt</button>
+    </div>
+  </section>
+</main>
+<footer>Sample icons drawn with SDXL and pixel-art-xl. <a href="https://github.com/kuhyx/artgate-gen">Source</a>. Created by kuhy.</footer>
+<script src="/apps/shared/pyodide/pyodide.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

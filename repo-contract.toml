@@ -1,0 +1,11 @@
+
+# [site_app]: the browser version served at kuhy.duckdns.org/apps
+# (rules: ~/src/utils/site_app/CLAUDE.md).
+[site_app]
+name = "artgate-gen"
+title = "artgate"
+summary = "Check game icons against a style spec, finish large renders into pixel art."
+kind = "tool"
+build = "scripts/build_site_app.sh"
+dist = "build/site"
+limits = "Draws no images: that needs a GPU model, so you bring your own render. No CLIP token count."
