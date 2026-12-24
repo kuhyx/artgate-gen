@@ -1,4 +1,4 @@
-# The same gate CI runs, so a clean commit means a green build. pytest runs at
+# The gate of this repo. pytest runs at
 # push time rather than commit time to keep commits cheap; everything else is
 # fast enough to run on every commit.
 default_install_hook_types: [pre-commit, post-commit, post-merge, post-rewrite]
@@ -15,7 +15,7 @@ repos:
       - id: debug-statements
       - id: detect-private-key
 
-  # Pinned to match the CI and the local venv exactly. A version drift here
+  # Pinned to match the local venv exactly. A version drift here
   # once failed a push that linted clean locally.
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: v0.15.2

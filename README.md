@@ -1,7 +1,5 @@
 # This tool makes game icons and checks their style
 
-[![ci](https://github.com/kuhyx/artgate-gen/actions/workflows/ci.yml/badge.svg)](https://github.com/kuhyx/artgate-gen/actions/workflows/ci.yml)
-
 This tool draws icons for game things with `FLUX.1-schnell`.
 Then it checks each icon by a style spec that you write.
 You can use it as a CLI or as an MCP server.

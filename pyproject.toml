@@ -102,9 +102,9 @@ strict = true
 warn_unreachable = true
 show_error_codes = true
 
-# The `generate` extra is deliberately absent from the CI check job, which
+# The `generate` extra is deliberately absent from a `.[dev]` venv, which
 # installs only `.[dev]`. Without this, mypy would pass locally (where the venv
-# has them) and fail in CI -- the exact green-local/red-CI split the pinned
+# has them) and fail there -- the exact split the pinned
 # ruff version exists to prevent.
 # kuhy_credit ships no py.typed marker (pinned git dependency from kuhyx/utils),
 # so we accept the missing-import error for it but still want its real code

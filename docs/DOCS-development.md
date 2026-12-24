@@ -25,9 +25,8 @@ python tools/check_line_cap.py
 shellcheck run.sh
 ```
 
-Under two seconds end to end locally. The same commands run in CI, where the
-check job is measured at **24s warm and 37s cold** — both inside the 60s
-budget the workflow is written to.
+These checks take less than two seconds.
+Each night the PC runs `scripts/nightly.sh`, which runs `ruff format` and the tests.
 
 The mypy cache key covers every path mypy is given, `tests/` included. An
 earlier key omitted it, so editing a test reused a cache computed before the
@@ -37,9 +36,9 @@ only if it invalidates correctly.
 
 ## Three rules that shape the code
 
-**No file over 250 lines.** Every tracked text file, no exemptions, enforced by
-`tools/check_line_cap.py` in both pre-commit and CI. There is deliberately no
-allow-list: an allow-list is how a hard cap decays into a soft one.
+**No file has more than 250 lines.**
+`tools/check_line_cap.py` checks each text file when you commit.
+The rule has no list of files that may break it.
 
 **No lint suppressions.** `ruff` runs with `select = ["ALL"]` and there are no
 `# noqa` comments and no per-file ignores anywhere. The five entries in the
@@ -83,10 +82,8 @@ the tests came from the same source as the code.
 
 ## Releasing
 
-Tag `vX.Y.Z` and push. CI builds an sdist and a wheel, installs the wheel into
-a clean venv **without** the `generate` extra, verifies the style specs shipped
-inside it and that the server imports, then attaches both to a GitHub Release.
-
-That smoke test exists because package data is the usual casualty of a
-restructure: the style TOMLs live inside the wheel, and nothing in the test
-suite would notice if they stopped shipping.
+A tag builds nothing.
+You build a wheel by hand.
+Then you install it in a new `venv`.
+The wheel must hold the style files.
+The tests do not check that.
