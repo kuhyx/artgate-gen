@@ -36,7 +36,7 @@ jobs:
         run: venv/bin/pip install -e ".[dev]"
 
       - name: Format
-        run: ruff format --check .
+        run: venv/bin/ruff format --check .
 
       # The cache key must cover EVERY file mypy checks. An earlier key listed
       # only artgate_gen and tools, so edits under tests/ reused a stale cache
