@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "artgate-gen"
-version = "0.2.0"
+version = "0.2.1"
 description = "FLUX.1-schnell pixel-art icon generation with deterministic art gates, as an MCP server"
 readme = "README.md"
 license = { text = "MIT" }

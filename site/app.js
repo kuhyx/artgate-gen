@@ -46,6 +46,7 @@ async function checkAll() {
     redraw();
   }
   $("specerror").textContent = error;
+  $("specerror").hidden = !error;
   status("");
 }
 
@@ -188,6 +189,7 @@ async function start() {
   }
   showPrompt();
   for (const id of ["samples", "render", "copy", "copyneg"]) $(id).disabled = false;
+  $("render").parentElement.removeAttribute("aria-disabled");
   if (!saved.seeded) {
     await addSamples();
     saved.seeded = true;

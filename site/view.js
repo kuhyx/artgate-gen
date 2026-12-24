@@ -10,17 +10,19 @@ function element(tag, text, className) {
   return node;
 }
 
+const tone = (failed) => (failed ? "is-danger" : "is-success");
 const label = (r) => (r.exit === 0 ? "PASS" : r.exit === 1 ? "FAIL" : "ERROR");
 
 export function drawList(images, selected, pick) {
   const items = images.map((image) => {
     const button = document.createElement("button");
+    button.className = image.id === selected ? "card is-on" : "card";
     const picture = new Image();
     picture.src = image.url ??= blobUrl(image.bytes);
     picture.alt = "";
     const r = image.result;
     button.append(picture, element("span", image.name),
-      element("strong", r ? label(r) : "…", r && (r.exit ? "bad" : "good")));
+      element("strong", r ? label(r) : "…", r && `pill ${tone(r.exit)}`));
     button.setAttribute("aria-current", String(image.id === selected));
     button.onclick = () => pick(image.id);
     const item = document.createElement("li");
@@ -51,10 +53,10 @@ export async function drawDetail(image) {
   const r = image.result;
   $("name").textContent = image.name;
   $("verdict").textContent = r.error ?? `${label(r)} - ${r.style}, ${r.width}x${r.height}`;
-  $("verdict").className = r.exit ? "bad" : "good";
+  $("verdict").className = `banner ${tone(r.exit)}`;
   $("checks").replaceChildren(...(r.checks ?? []).map((c) => {
     const row = element("div", "", "check");
-    row.append(element("strong", `${c.ok ? "✓" : "✗"} ${c.codes[0] ?? c.gate}`, c.ok ? "good" : "bad"),
+    row.append(element("strong", `${c.ok ? "✓" : "✗"} ${c.codes[0] ?? c.gate}`, `pill ${tone(!c.ok)}`),
       element("div", `${c.measured} (needs ${c.required})`));
     return row;
   }));
