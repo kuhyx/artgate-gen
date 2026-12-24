@@ -9,3 +9,6 @@ kind = "tool"
 build = "scripts/build_site_app.sh"
 dist = "build/site"
 limits = "Draws no images: that needs a GPU model, so you bring your own render. No CLIP token count."
+
+[site_app.android]
+label = "ArtGate"
