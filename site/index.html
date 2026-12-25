@@ -6,9 +6,7 @@
 <title>artgate - check game icons against a style spec</title>
 <meta name="description" content="Drop your game icons, edit the style spec, see each check pass or fail. Runs in your browser.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'><rect width='8' height='8' fill='%231d1f27'/><path d='M1 4h2v1h1v1h1V4h1V2h1v3H6v1H5v1H3V6H2V5H1z' fill='%237ee08a'/></svg>">
-<link rel="stylesheet" href="tokens.css">
-<link rel="stylesheet" href="components-controls.css">
-<link rel="stylesheet" href="components-surfaces.css">
+<link rel="stylesheet" href="ui.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -52,7 +50,7 @@
       <select id="preset" aria-label="Preset"></select>
       <button id="reset" disabled>Reset preset</button>
     </div>
-    <textarea id="spec" rows="12" spellcheck="false" aria-label="Style spec (TOML)"></textarea>
+    <textarea id="spec" class="mono" rows="12" spellcheck="false" aria-label="Style spec (TOML)"></textarea>
     <p id="specerror" class="banner is-danger" role="alert" hidden></p>
   </section>
   <section class="card">
