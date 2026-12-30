@@ -10,6 +10,9 @@ function element(tag, text, className) {
   return node;
 }
 
+// "at most 32" -> "≤ 32": the bound needs no words.
+const bound = (text) => String(text).replace(/at most /g, "≤ ").replace(/at least /g, "≥ ");
+
 const tone = (failed) => (failed ? "is-danger" : "is-success");
 const label = (r) => (r.exit === 0 ? "PASS" : r.exit === 1 ? "FAIL" : "ERROR");
 
@@ -33,8 +36,8 @@ export function drawList(images, selected, pick) {
   const done = images.filter((i) => i.result && i.result.exit !== 2);
   const passed = done.filter((i) => i.result.exit === 0).length;
   $("summary").textContent = images.length
-    ? `${passed} of ${done.length} checked images pass.`
-    : "No images yet.";
+    ? `✓ ${passed}/${done.length}`
+    : "∅ Empty";
 }
 
 const load = (src) => new Promise((resolve) => {
@@ -57,7 +60,7 @@ export async function drawDetail(image) {
   $("checks").replaceChildren(...(r.checks ?? []).map((c) => {
     const row = element("div", "", "check");
     row.append(element("strong", `${c.ok ? "✓" : "✗"} ${c.codes[0] ?? c.gate}`, `pill ${tone(!c.ok)}`),
-      element("div", `${c.measured} (needs ${c.required})`));
+      element("div", `${c.measured} · ${bound(c.required)}`));
     return row;
   }));
   $("swatches").replaceChildren(...(r.colours ?? []).map((colour) => {

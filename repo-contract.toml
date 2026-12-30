@@ -12,3 +12,7 @@ limits = "Draws no images: that needs a GPU model, so you bring your own render.
 
 [site_app.android]
 label = "ArtGate"
+
+[one_word]
+content = ["site/prompt.js"]
+reason = "the text sent to an image model"

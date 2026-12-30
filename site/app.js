@@ -1,6 +1,7 @@
 import {
   addImage, allImages, clearImages, loadSettings, removeImage, saveSettings,
 } from "./store.js";
+import { promptText } from "./prompt.js";
 import { $, drawDetail, drawList } from "./view.js";
 
 const PRESETS = ["pixel_icon_64", "pixel_icon", "backdrop_strip", "portrait"];
@@ -83,14 +84,13 @@ function showPrompt() {
   const target = targets.find((t) => t.key === $("promptkind").value);
   if (!target) return;
   const subject = $("subject").value.trim() || $("subject").placeholder;
-  $("prompt").textContent =
-    `${target.style}, ${subject}\n\nNegative: ${target.negative}\nRender size: ${target.render}`;
+  $("prompt").textContent = promptText(target, subject);
 }
 
 async function copy(text, button) {
   await navigator.clipboard.writeText(text);
   const was = button.textContent;
-  button.textContent = "Copied";
+  button.textContent = "✓ Copied";
   setTimeout(() => (button.textContent = was), 1200);
 }
 
@@ -115,7 +115,7 @@ function exportReport() {
 
 async function finishRender(file) {
   if (!file || !bridge) return;
-  status("Finishing the render… a large one takes a while.");
+  status("⏳ Finishing…");
   await pause();
   const key = $("finishkind").value;
   try {
@@ -128,7 +128,7 @@ async function finishRender(file) {
     await reload();
     $("detail").scrollIntoView({ behavior: "smooth" });
   } catch (error) {
-    status(`Could not finish: ${String(error.message).trim().split("\n").pop()}`);
+    status(`⚠ Failed: ${String(error.message).trim().split("\n").pop()}`);
   }
 }
 
@@ -151,7 +151,7 @@ $("reset").onclick = () => { delete saved.specs[saved.preset]; choosePreset(save
 $("add").onchange = async () => { await addFiles($("add").files); $("add").value = ""; };
 $("samples").onclick = async () => { if (bridge) { await addSamples(); await reload(); } };
 $("clear").onclick = async () => {
-  if (confirm("Remove all images from this browser?")) { await clearImages(); await reload(); }
+  if (confirm(`Remove ${images.length}?`)) { await clearImages(); await reload(); }
 };
 $("remove").onclick = async () => { await removeImage(selected); await reload(); };
 $("download").onclick = () => download(current().name, current().url);
@@ -198,4 +198,4 @@ async function start() {
   await reload();
 }
 
-start().catch((error) => status(`Could not start: ${error.message}`));
+start().catch((error) => status(`⚠ Failed: ${error.message}`));

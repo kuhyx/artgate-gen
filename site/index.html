@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>artgate - check game icons against a style spec</title>
+<title>artgate</title>
 <meta name="description" content="Drop your game icons, edit the style spec, see each check pass or fail. Runs in your browser.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'><rect width='8' height='8' fill='%231d1f27'/><path d='M1 4h2v1h1v1h1V4h1V2h1v3H6v1H5v1H3V6H2V5H1z' fill='%237ee08a'/></svg>">
 <link rel="stylesheet" href="ui.css">
@@ -12,71 +12,69 @@
 <body>
 <header>
   <h1>artgate</h1>
-  <p>Check game icons against a style spec. Your images stay in this browser.</p>
-  <p id="status" role="status">Loading Python…</p>
+  <p aria-label="Your images stay in this browser">🔒 Local</p>
+  <p id="status" role="status">⏳ Loading…</p>
 </header>
 <main>
   <section class="card" id="images">
     <h2>Images</h2>
     <div class="row">
-      <label class="btn-primary">Add images<input id="add" type="file" accept="image/*" multiple hidden></label>
-      <button id="export" disabled>Export report</button>
-      <button id="samples" disabled>Restore samples</button>
-      <button class="btn-danger" id="clear">Remove all</button>
+      <label class="btn-primary" data-tip="Drop" data-demo="drag">＋ Add<input id="add" type="file" accept="image/*" multiple hidden></label>
+      <button id="export" data-tip="Export" data-demo="download" disabled>⤓ Report</button>
+      <button id="samples" data-tip="Restore" data-demo="add" disabled>↺ Samples</button>
+      <button class="btn-danger" id="clear" aria-label="Remove all images" data-tip="Empty" data-demo="remove">✕ All</button>
     </div>
     <p id="summary"></p>
     <ul id="list"></ul>
-    <p class="hint">Drop files anywhere on the page.</p>
   </section>
   <section class="card" id="detail" hidden>
     <h2 id="name"></h2>
     <p id="verdict"></p>
     <div id="previews">
-      <figure class="checker"><canvas></canvas><figcaption>clear</figcaption></figure>
-      <figure class="dark"><canvas></canvas><figcaption>on black</figcaption></figure>
-      <figure class="light"><canvas></canvas><figcaption>on white</figcaption></figure>
+      <figure class="checker" aria-label="Transparent"><canvas></canvas></figure>
+      <figure class="dark" aria-label="On black"><canvas></canvas></figure>
+      <figure class="light" aria-label="On white"><canvas></canvas></figure>
     </div>
-    <label class="tick"><input id="overlay" type="checkbox" checked> Mark failing pixels</label>
+    <label class="tick"><input id="overlay" type="checkbox" checked> <span aria-label="Mark failing pixels">⚑ Marks</span></label>
     <div id="checks"></div>
     <div id="swatches"></div>
     <div class="row">
-      <button id="download">Download PNG</button>
-      <button class="btn-danger" id="remove">Remove</button>
+      <button id="download">⤓ PNG</button>
+      <button class="btn-danger" id="remove">✕ Remove</button>
     </div>
   </section>
   <section class="card">
-    <h2>Style spec</h2>
+    <h2>Spec</h2>
     <div class="row">
       <select id="preset" aria-label="Preset"></select>
-      <button id="reset" disabled>Reset preset</button>
+      <button id="reset" data-tip="Reset" data-demo="undo" disabled>↺ Reset</button>
     </div>
     <textarea id="spec" class="mono" rows="12" spellcheck="false" aria-label="Style spec (TOML)"></textarea>
     <p id="specerror" class="banner is-danger" role="alert" hidden></p>
   </section>
   <section class="card">
-    <h2>Finish a render</h2>
-    <p>Give a large render from your own image generator. The real finisher strips the background (icons), downscales and limits the palette.</p>
+    <h2>Finish</h2>
     <div class="row">
       <select id="finishkind" aria-label="Output size"></select>
-      <label class="btn" aria-disabled="true">Choose render<input id="render" type="file" accept="image/*" hidden disabled></label>
+      <label class="btn" aria-disabled="true" data-tip="Finish" data-demo="upload">⤒ Render<input id="render" type="file" accept="image/*" hidden disabled></label>
     </div>
   </section>
   <section class="card">
-    <h2>Prompt builder</h2>
-    <p>Copy the prompt into an image generator, then finish the result above.</p>
+    <h2>Prompt</h2>
     <div class="row">
       <select id="promptkind" aria-label="Output size"></select>
-      <input id="subject" type="text" placeholder="a brass lantern with a lit wick" aria-label="Subject">
+      <input id="subject" type="text" placeholder="lantern" aria-label="Subject">
     </div>
     <pre id="prompt"></pre>
     <div class="row">
-      <button id="copy" disabled>Copy prompt</button>
-      <button id="copyneg" disabled>Copy negative prompt</button>
+      <button id="copy" data-tip="Copy" data-demo="copy" disabled>⎘ Prompt</button>
+      <button id="copyneg" data-tip="Copy" data-demo="copy" disabled>⎘ Negative</button>
     </div>
   </section>
 </main>
-<footer>Sample icons drawn with SDXL and pixel-art-xl. <a href="https://github.com/kuhyx/artgate-gen">Source</a>. Created by kuhy.</footer>
+<footer><a href="https://github.com/kuhyx/artgate-gen">Source</a> <span>Created by kuhy</span></footer>
 <script src="/apps/shared/pyodide/pyodide.js"></script>
+<script type="module" src="tips.js"></script>
 <script type="module" src="app.js"></script>
 </body>
 </html>
