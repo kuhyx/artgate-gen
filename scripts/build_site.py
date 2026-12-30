@@ -31,6 +31,7 @@ def build(out: Path) -> None:
     for pattern in ("*.html", "*.css", "*.js"):
         for path in (ROOT / "site").glob(pattern):
             shutil.copy(path, out / path.name)
+    shutil.copytree(ROOT / "site" / "vendor", out / "vendor")
     shutil.copytree(ROOT / "artgate_gen" / "styles", out / "specs")
     with zipfile.ZipFile(out / "python.zip", "w", zipfile.ZIP_DEFLATED) as archive:
         for name, path in python_files().items():

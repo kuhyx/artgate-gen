@@ -32,5 +32,5 @@ figcaption { font-size: var(--text-caption); }
 .check { border-top: 1px solid var(--border); padding: 6px 0; overflow-wrap: anywhere; }
 #swatches { display: flex; flex-wrap: wrap; gap: 3px; margin: var(--space-2) 0; }
 #swatches span { width: 18px; height: 18px; border: 1px solid var(--border); }
-footer { font-size: var(--text-label); color: var(--text-muted); }
+footer { display: flex; align-items: center; justify-content: space-between; font-size: var(--text-label); color: var(--text-muted); }
 a { color: var(--accent-text); }
