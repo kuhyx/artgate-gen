@@ -48,6 +48,7 @@ async function checkAll() {
   }
   $("specerror").textContent = error;
   $("specerror").hidden = !error;
+  $("spec").setAttribute("aria-invalid", String(Boolean(error)));
   status("");
 }
 

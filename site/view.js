@@ -55,8 +55,8 @@ export async function drawDetail(image) {
   const turn = ++drawing;
   const r = image.result;
   $("name").textContent = image.name;
-  $("verdict").textContent = r.error ?? `${label(r)} - ${r.style}, ${r.width}x${r.height}`;
-  $("verdict").className = `banner ${tone(r.exit)}`;
+  $("verdicttext").textContent = r.error ?? `${label(r)} - ${r.style}, ${r.width}x${r.height}`;
+  $("verdict").className = `list-row ${tone(r.exit)}`;
   $("checks").replaceChildren(...(r.checks ?? []).map((c) => {
     const row = element("div", "", "check");
     row.append(element("strong", `${c.ok ? "✓" : "✗"} ${c.codes[0] ?? c.gate}`, `pill ${tone(!c.ok)}`),
