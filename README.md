@@ -1,5 +1,8 @@
 # This tool makes game icons and checks their style
 
+**We do not use this app now (`2026-12-31`).**
+You can read this repo, but no one works on it.
+
 This tool draws icons for game things with `FLUX.1-schnell`.
 Then it checks each icon by a style spec that you write.
 You can use it as a CLI or as an MCP server.
